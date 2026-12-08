@@ -1,694 +1,635 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
-  FaGithub, 
-  FaLinkedin, 
-  FaPython, 
-  FaDocker 
-} from "react-icons/fa";
-import { 
-  SiNextdotjs, 
-  SiTypescript, 
-  SiFastapi, 
-  SiTailwindcss, 
-  SiPostgresql,
-  SiThreedotjs
-} from "react-icons/si";
-import { 
-  Mail, 
-  Terminal, 
-  Cpu, 
-  ExternalLink, 
-  CheckCircle2, 
-  Layers, 
-  Code2, 
-  Activity, 
-  Copy, 
-  Check,
-  Volume2,
-  VolumeX,
-  Sparkles,
-  Briefcase
-} from "lucide-react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import React, { useState } from "react";
+import { Inter, JetBrains_Mono } from "next/font/google";
 
-// --- WEB AUDIO SFX SYNTHESIZER ---
-function useUISounds(soundEnabled: boolean) {
-  const audioCtxRef = useRef<AudioContext | null>(null);
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
-  useEffect(() => {
-    return () => {
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close();
-      }
-    };
-  }, []);
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
-  const playSound = useCallback((type: "hover" | "click" | "tab") => {
-    if (!soundEnabled) return;
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === "suspended") {
-        ctx.resume();
-      }
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      const now = ctx.currentTime;
-
-      if (type === "hover") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.04);
-        gain.gain.setValueAtTime(0.015, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-        osc.start(now);
-        osc.stop(now + 0.04);
-      } else if (type === "click") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(1200, now);
-        osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
-        gain.gain.setValueAtTime(0.04, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } else if (type === "tab") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(600, now);
-        osc.frequency.exponentialRampToValueAtTime(1000, now + 0.06);
-        gain.gain.setValueAtTime(0.03, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        osc.start(now);
-        osc.stop(now + 0.06);
-      }
-    } catch {
-      // Audio fallback handling
-    }
-  }, [soundEnabled]);
-
-  return playSound;
+interface SystemCaseStudy {
+  id: string;
+  title: string;
+  domain: string;
+  impactMetric: string;
+  problem: string;
+  solution: string;
+  stack: string[];
+  pipelineTrace: string;
 }
 
-// --- 3D INTERACTIVE GLOWING CORE MESH ---
-function GlowingCoreMesh({ wireframe }: { wireframe: boolean }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const layerIndices = [-0.55, 0, 0.55];
+const SHIPPED_SYSTEMS: SystemCaseStudy[] = [
+  {
+    id: "ai-revenue-pipeline",
+    title: "Autonomous Lead Qualification & Calendar Booking Engine",
+    domain: "B2B Agencies & SaaS",
+    impactMetric: "< 3.5s response latency • 14+ manual triage hrs/wk saved",
+    problem:
+      "Inbound leads from web forms and chat channels waited hours for qualification and manual calendar back-and-forth, causing high drop-off rates.",
+    solution:
+      "Built a Next.js and TypeScript webhook backend using Zod schema validation and structured LLM outputs to score lead intent, query live Google Calendar slots, book confirmed meetings automatically, and push real-time CRM and alert dispatches with retry logic.",
+    stack: ["Next.js", "TypeScript", "OpenAI / Gemini API", "Google Calendar API", "Firestore", "Resend"],
+    pipelineTrace:
+      "Webhook Payload → Zod Schema Guard → LLM Intent & Fit Classifier → Live Calendar Slot Resolver → Automated Booking + CRM Sync + Instant Alert.",
+  },
+  {
+    id: "order-vendor-orchestrator",
+    title: "Real-Time Order Sync & Vendor Dispatch Pipeline",
+    domain: "Commerce & Supply Ops",
+    impactMetric: "45+ vendor accounts synced • Zero manual spreadsheet copy-paste",
+    problem:
+      "Order status updates, vendor notifications, and operational sheets were updated manually across disconnected tools, leading to delays and data drift.",
+    solution:
+      "Engineered event-driven webhook listeners and idempotent dispatch pipelines in Python and Node.js to synchronize order states, trigger transactional notifications, and maintain clean operational logs.",
+    stack: ["Python", "Node.js", "Webhooks", "Brevo / Email APIs", "Google Sheets API", "SQLite"],
+    pipelineTrace:
+      "Order Event Trigger → Payload Normalizer & Deduplicator → Automated Email/Webhook Dispatch → Operational Ledger & Status Sync.",
+  },
+  {
+    id: "ai-ops-workspace",
+    title: "Role-Based Client & Internal Operations Portal",
+    domain: "Lean Teams & Service Ops",
+    impactMetric: "RBAC permissions • Real-time state sync across active teams",
+    problem:
+      "Client deliverables, task handoffs, and internal workflows were scattered across chats with no structured permissions or live status tracking.",
+    solution:
+      "Developed a full-stack React and TypeScript workspace with role-based access control, real-time database listeners, and structured workflow states tailored for fast-moving teams.",
+    stack: ["React", "TypeScript", "Tailwind CSS", "Firebase Auth", "Cloud Firestore"],
+    pipelineTrace:
+      "Authenticated Session → Role-Based Policy Check → Real-Time State Mutation → Instant UI & Activity Log Sync.",
+  },
+];
 
-  useFrame((state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.4 + (state.pointer.x * 0.02);
-      groupRef.current.rotation.x += delta * 0.2 + (state.pointer.y * 0.02);
-      groupRef.current.position.y = Math.sin(state.clock.getElapsedTime() * 1.5) * 0.08;
-    }
-  });
+const ENGAGEMENT_MODELS = [
+  {
+    title: "Contract / Embedded AI & Full-Stack Engineer",
+    tag: "Async & Overlap Friendly",
+    description:
+      "Plug straight into your team's workflow to ship production AI automations, API integrations, and Next.js/React features reliably.",
+  },
+  {
+    title: "Rapid Sprint Build (1–2 Weeks)",
+    tag: "Fixed Scope • Fast Ship",
+    description:
+      "End-to-end build of a custom automation pipeline, internal ops tool, or high-converting web app from architecture to deployment.",
+  },
+];
 
-  const boxGeo = new THREE.BoxGeometry(0.48, 0.48, 0.48);
+const EXPERIENCE = [
+  {
+    role: "Founder & Principal AI Systems Engineer",
+    company: "Kinetix Automations",
+    type: "AI Workflows & Full-Stack Systems",
+    period: "2026 — Present",
+    accent: "#171614",
+    summary:
+      "Architecting custom AI pipelines, webhook automations, and full-stack web applications that replace repetitive manual operations for businesses.",
+    bullets: [
+      "Built code-first automation backends and custom API integrations using TypeScript, Python, and LLM APIs for higher reliability and custom logic control.",
+      "Delivered automated lead intake, scheduling, and notification workflows connected to calendar, email, and database services.",
+    ],
+  },
+  {
+    role: "Backend Developer",
+    company: "Taste Central",
+    type: "Freelance • Remote",
+    period: "Nov 2025 — Feb 2026",
+    accent: "#C85A32",
+    summary:
+      "Maintained backend API integrations and automated email dispatch systems (Brevo) to manage vendor communication across 45+ vendor accounts. Built scalable data pipelines to track lead status and sync vendor data.",
+    bullets: [
+      "Tags: Artificial Intelligence (AI) • Software Development • API Integration • Brevo",
+    ],
+  },
+  {
+    role: "Automation Specialist",
+    company: "HappyFresh",
+    type: "Contract • Remote",
+    period: "Nov 2025 — Jan 2026",
+    accent: "#2E5A44",
+    summary:
+      "Designed and tested automated order-processing workflows using custom Webhooks and Google Sheets integrations to streamline operational efficiency and data synchronization.",
+    bullets: [
+      "Tags: Autotask • Workflow Automation • Webhooks • Google Sheets Integration",
+    ],
+  },
+  {
+    role: "Creative Lead & Full-Stack Builder",
+    company: "Digilux Studio",
+    type: "Web Platforms & Brand Systems",
+    period: "2026 — Present",
+    accent: "#4A4740",
+    summary:
+      "Built clean, fast-loading web applications and cohesive digital brand assets for startups and small businesses.",
+    bullets: [
+      "Shipped responsive Next.js and React web properties focused on performance, clarity, and direct conversion.",
+    ],
+  },
+];
 
-  return (
-    <group ref={groupRef} scale={1.25}>
-      {layerIndices.map((y, yi) =>
-        layerIndices.map((x, xi) =>
-          layerIndices.map((z, zi) => (
-            <mesh key={`${xi}-${yi}-${zi}`} position={[x, y, z]} geometry={boxGeo}>
-              <meshStandardMaterial
-                color={wireframe ? "#06b6d4" : "#a855f7"}
-                wireframe={wireframe}
-                emissive={wireframe ? "#0284c7" : "#7e22ce"}
-                emissiveIntensity={wireframe ? 0.7 : 0.9}
-                roughness={0.1}
-                metalness={0.9}
-              />
-            </mesh>
-          ))
-        )
-      )}
-    </group>
-  );
-}
+const CAPABILITIES = [
+  {
+    category: "AI & Workflow Systems",
+    items: [
+      "LLM APIs (OpenAI, Gemini, Anthropic)",
+      "Structured Outputs & Tool Calling",
+      "Custom Webhook Orchestration",
+      "Automated Email & CRM Pipelines",
+      "Local Inference (Ollama)",
+    ],
+  },
+  {
+    category: "Backend & Data",
+    items: [
+      "Python & Node.js / TypeScript",
+      "REST APIs & Data Pipelines",
+      "Firebase Auth & Firestore",
+      "Google Sheets & Calendar APIs",
+      "SQLite & Relational Data",
+    ],
+  },
+  {
+    category: "Frontend & Deployment",
+    items: [
+      "Next.js (App Router) & React",
+      "TypeScript & Tailwind CSS",
+      "Role-Based Access Control",
+      "Clean Editorial UI Systems",
+      "Vercel & Git Workflows",
+    ],
+  },
+];
 
-export default function Home() {
-  const [activeTab, setActiveTab] = useState<"overview" | "architecture" | "snippets">("overview");
+export default function PortfolioPage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [wireframeMode, setWireframeMode] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [manilaTime, setManilaTime] = useState("");
+  const [activeTraceId, setActiveTraceId] = useState<string | null>(null);
 
-  const playSound = useUISounds(soundEnabled);
+  const email = "allionvelarde24@gmail.com";
 
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setManilaTime(
-        now.toLocaleTimeString("en-US", {
-          timeZone: "Asia/Manila",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        })
-      );
-    };
-    updateTime();
-    const timer = setInterval(updateTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const copyEmailToClipboard = () => {
-    playSound("click");
-    navigator.clipboard.writeText("contact@allionvelarde.com");
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(email);
     setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
+    setTimeout(() => setCopiedEmail(false), 2200);
   };
-
-  const handleTabChange = (tab: "overview" | "architecture" | "snippets") => {
-    playSound("tab");
-    setActiveTab(tab);
-  };
-
-  const stack = [
-    { name: "Make.com", icon: Cpu, category: "Workflow Automation" },
-    { name: "n8n Automations", icon: Terminal, category: "Low-Code/No-Code" },
-    { name: "OpenAI & Anthropic", icon: Sparkles, category: "LLM & AI Models" },
-    { name: "Python / FastAPI", icon: FaPython, category: "Backend & APIs" },
-    { name: "TensorFlow / PyTorch", icon: Code2, category: "Machine Learning" },
-    { name: "Next.js / React", icon: SiNextdotjs, category: "Frontend Web" },
-    { name: "Docker & PostgreSQL", icon: FaDocker, category: "Infrastructure" },
-  ];
-
-  const doubleStack = [...stack, ...stack];
-
-  const experiences = [
-    {
-      company: "Taste Central",
-      role: "Backend Developer",
-      type: "Freelance",
-      period: "Nov 2025 — Feb 2026",
-      location: "Metro Manila · Remote",
-      description:
-        "Maintained backend API integrations and automated email dispatch systems (Brevo) to manage vendor communication across 45+ vendor accounts. Built scalable data pipelines to track lead status and sync vendor data.",
-      skills: ["Artificial Intelligence (AI)", "Software Development", "API Integration", "Brevo"],
-    },
-    {
-      company: "HappyFresh",
-      role: "Automation Specialist",
-      type: "Contract",
-      period: "Nov 2025 — Jan 2026",
-      location: "Metro Manila · Remote",
-      description:
-        "Designed and tested automated order-processing workflows using custom Webhooks and Google Sheets integrations to streamline operational efficiency and data synchronization.",
-      skills: ["Autotask", "Workflow Automation", "Webhooks", "Google Sheets Integration"],
-    },
-  ];
-
-  const projects = [
-    {
-      title: "Lumora AI Engine",
-      badge: "Production API",
-      description:
-        "High-performance local LLM execution framework with dynamic prompt orchestration, response caching, and structured JSON output parsers.",
-      tech: ["Python", "FastAPI", "Ollama API", "Redis"],
-      github: "https://github.com",
-      live: "https://vercel.com",
-      metrics: "Sub-120ms local routing overhead",
-    },
-    {
-      title: "WebGL Shader Engine",
-      badge: "Interactive Graphics",
-      description:
-        "Modular React Three Fiber viewport with custom shader materials, camera controls, memory-leak-safe disposal loops, and responsive canvas fallbacks.",
-      tech: ["Next.js", "Three.js", "GLSL", "Tailwind"],
-      github: "https://github.com",
-      live: "https://allion-portfolio.vercel.app",
-      metrics: "Sustained 60 FPS under geometry load",
-    },
-    {
-      title: "Automated Data Worker",
-      badge: "Backend Automation",
-      description:
-        "Asynchronous task worker for bulk document parsing, media compression, and webhook notifications built with resilience and automatic retry queues.",
-      tech: ["Python", "Celery", "Docker", "PostgreSQL"],
-      github: "https://github.com",
-      live: "https://github.com",
-      metrics: "Zero-data-loss queue execution",
-    },
-  ];
-
-  const sampleSnippet = `// Production API Endpoint Route
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-
-app = FastAPI(title="Automation Gateway v1")
-
-class PipelinePayload(BaseModel):
-    task_id: str
-    target_stream: str
-    retry_limit: int = 3
-
-@app.post("/api/v1/dispatch")
-async def dispatch_task(payload: PipelinePayload):
-    try:
-        status = await process_stream_event(payload.dict())
-        return {"status": "dispatched", "payload": status}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))`;
 
   return (
-    <div className="min-h-screen bg-[#05070c] text-slate-200 font-sans selection:bg-cyan-500/30 selection:text-cyan-200 relative overflow-x-hidden">
-      
-      {/* GLOWING AMBIENT BACKGROUND GRADIENTS */}
-      <div className="fixed top-[-10%] left-[20%] w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="fixed bottom-[-10%] right-[15%] w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[160px] pointer-events-none" />
+    <div
+      className={`${inter.variable} ${jetbrainsMono.variable} min-h-screen bg-[#FAF7F2] text-[#171614] font-sans antialiased selection:bg-[#171614] selection:text-[#FAF7F2]`}
+    >
+      {/* Top accent bar */}
+      <div className="h-1.5 w-full bg-[#C85A32]" />
 
-      {/* BACKGROUND GRID */}
-      <div 
-        className="fixed inset-0 pointer-events-none opacity-[0.04] z-0" 
-        style={{
-          backgroundImage: `linear-gradient(#06b6d4 1px, transparent 1px), linear-gradient(90deg, #06b6d4 1px, transparent 1px)`,
-          backgroundSize: "40px 40px"
-        }}
-      />
-
-      {/* TOP SYSTEM STATUS BAR */}
-      <div className="w-full bg-[#030407]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-2 text-xs font-mono flex flex-wrap justify-between items-center z-50 relative">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 text-cyan-400 font-semibold shadow-cyan-500/50">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#06b6d4]" />
-            SYSTEM_ONLINE
-          </span>
-          <span className="text-slate-700">|</span>
-          <span className="text-slate-400">LOC: PH (GMT+8)</span>
-          <span className="text-slate-700 hidden sm:inline">|</span>
-          <span className="text-slate-400 hidden sm:inline">PHT: {manilaTime || "00:00:00"}</span>
-        </div>
-
-        <div className="flex items-center gap-4 text-slate-400">
-          <button
-            onClick={() => {
-              setSoundEnabled(!soundEnabled);
-              playSound("click");
-            }}
-            onMouseEnter={() => playSound("hover")}
-            className="flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer"
-          >
-            {soundEnabled ? <Volume2 size={13} className="text-cyan-400" /> : <VolumeX size={13} />}
-            <span>SFX: {soundEnabled ? "ON" : "OFF"}</span>
-          </button>
-          <span className="text-slate-700">|</span>
-          <button 
-            onClick={copyEmailToClipboard}
-            onMouseEnter={() => playSound("hover")}
-            className="hover:text-cyan-400 transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            {copiedEmail ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-            <span>{copiedEmail ? "COPIED" : "contact@allionvelarde.com"}</span>
-          </button>
-          <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-cyan-400 transition-colors">
-            <FaGithub size={14} />
-          </a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-cyan-400 transition-colors">
-            <FaLinkedin size={14} />
-          </a>
-        </div>
-      </div>
-
-      {/* HEADER NAVBAR */}
-      <header className="sticky top-0 z-40 bg-[#05070c]/80 backdrop-blur-md border-b border-slate-800/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-cyan-950/50 border border-cyan-500/40 rounded-lg text-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.15)]">
-              <Terminal size={18} />
-            </div>
+      <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-8 sm:py-10">
+        <div className="overflow-hidden rounded-2xl border border-[#E5DFD5] bg-[#FAF7F2] shadow-[0_1px_3px_rgba(23,22,20,0.03),0_12px_32px_rgba(23,22,20,0.04)] lg:grid lg:grid-cols-[315px_1fr]">
+          {/* LEFT STICKY IDENTITY RAIL */}
+          <aside className="flex flex-col justify-between border-b border-[#E5DFD5] bg-[#F3EFE8] p-7 lg:sticky lg:top-0 lg:h-[calc(100vh-5rem)] lg:max-h-[920px] lg:border-b-0 lg:border-r lg:p-8">
             <div>
-              <h1 className="text-base font-bold text-slate-100 tracking-tight leading-none flex items-center gap-2">
-                Allion Velarde
-                <Sparkles size={14} className="text-cyan-400" />
-              </h1>
-              <p className="text-[11px] font-mono text-slate-400 mt-1">
-                Full Stack & Automation Developer
-              </p>
-            </div>
-          </div>
-
-          {/* TAB SYSTEM */}
-          <div className="flex items-center gap-1 bg-[#090d16] p-1 border border-slate-800 rounded-lg font-mono text-xs">
-            {(["overview", "architecture", "snippets"] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => handleTabChange(tab)}
-                onMouseEnter={() => playSound("hover")}
-                className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
-                  activeTab === tab
-                    ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-semibold shadow-[0_0_10px_rgba(6,182,212,0.15)]"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                /{tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
-
-      {/* MAIN CONTENT */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 relative z-10 space-y-10">
-        
-        {/* HERO SECTION WITH WebGL */}
-        <section className="grid md:grid-cols-12 gap-6 items-stretch">
-          
-          {/* PROFILE CARD */}
-          <div className="md:col-span-7 bg-[#090d16]/90 border border-slate-800 rounded-xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden shadow-2xl backdrop-blur-sm group">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 font-mono text-xs">
-                <Activity size={13} className="text-cyan-400 animate-pulse" />
-                <span>Available for Dev Contracts & Projects</span>
+              {/* Avatar Photo + Status */}
+              <div className="flex items-start justify-between">
+                <div className="h-[88px] w-[88px] overflow-hidden rounded-xl border border-[#DCD5C9] bg-[#E5DFD5] shadow-xs">
+                  <img
+                    src="/allion-pic.png"
+                    alt="Allion Velarde"
+                    className="h-full w-full scale-110 object-cover object-top"
+                  />
+                </div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#DCD5C9] bg-[#FAF7F2] px-3 py-1 font-mono text-[11px] font-medium text-[#2E5A44]">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2E5A44]" />
+                  Open to Work
+                </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight leading-snug">
-                Building high-performance APIs, WebGL frontends, & automation.
-              </h2>
+              {/* Name & Pitch */}
+              <div className="mt-6">
+                <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[#171614]">
+                  Allion Velarde
+                </h1>
+                <p className="mt-0.5 text-[13px] font-medium text-[#6B675E]">
+                  AI Automation &amp; Full-Stack Engineer
+                </p>
+                <p className="mt-4 text-[13.5px] leading-[1.6] text-[#4A4740]">
+                  Building production AI workflows, backend API integrations, and full-stack web apps that save hours of manual work.
+                </p>
+              </div>
 
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Focused on scalable web architecture. Engineering asynchronous pipelines, clean frontend interfaces, and WebGL elements using 
-                <span className="text-slate-200 font-medium"> Next.js, React, Python, & Three.js</span>.
-              </p>
+              {/* Custom Signature SVG matching reference stroke + "Velarde" */}
+              <div className="mt-4 border-b border-[#E5DFD5] pb-5">
+                <svg
+                  viewBox="0 0 240 82"
+                  className="h-16 w-48 text-[#1C1B19]"
+                  fill="none"
+                  aria-label="Velarde Signature"
+                >
+                  {/* Large sweeping J hook facing left + loop */}
+                  <path
+                    d="M52 12C68 5 84 11 86 30C88 49 78 72 54 75C30 78 14 64 19 46C24 28 60 26 98 30C106 31 108 38 114 39C120 40 124 33 130 35C134 36 122 52 126 54C130 56 146 34 152 36C156 38 148 54 154 55C160 56 172 44 182 47C190 50 194 58 214 56"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Handwritten "Velarde" above the loop */}
+                  <path
+                    d="M114 14L118 28L126 15"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M131 23C135 23 137 20 135 19C133 18 130 21 131 25C132 28 136 28 140 25"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M145 14L144 27"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M155 21C153 20 150 22 150 25C150 27 153 28 155 25L156 21L157 27"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M162 27V20C164 19 166 19 168 20"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M177 14V27M177 21C175 20 172 21 172 24C172 27 175 28 177 26"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M183 23C187 23 189 20 187 19C185 18 182 21 183 25C184 28 188 28 192 25"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+
+              {/* Quick Hiring Details */}
+              <ul className="mt-5 space-y-2.5 text-[12.5px] text-[#57534A]">
+                <li className="flex items-center gap-2.5">
+                  <svg className="h-3.5 w-3.5 shrink-0 text-[#7A756B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span>Remote (UTC+8) • Flexible Overlap</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <svg className="h-3.5 w-3.5 shrink-0 text-[#7A756B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect width="20" height="14" x="2" y="7" rx="2" />
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                  </svg>
+                  <span>Contract, Sprint, or Full-Time</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <svg className="h-3.5 w-3.5 shrink-0 text-[#7A756B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                  </svg>
+                  <span>Ready to start immediately</span>
+                </li>
+              </ul>
             </div>
 
-            <div className="pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-3 mt-6">
+            {/* Bottom Socials + Contact & Action Controls */}
+            <div className="mt-8 pt-4">
+              <div className="mb-3.5 flex items-center gap-2">
+                <a
+                  href="https://github.com/allionvelarde"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCD5C9] bg-[#FAF7F2] text-[#4A4740] transition hover:border-[#171614] hover:text-[#171614]"
+                >
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/allion-velarde"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCD5C9] bg-[#FAF7F2] text-[#4A4740] transition hover:border-[#171614] hover:text-[#171614]"
+                >
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.kinetixautomations.online"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-8 items-center gap-1.5 rounded-lg border border-[#DCD5C9] bg-[#FAF7F2] px-2.5 font-mono text-[11px] text-[#4A4740] transition hover:border-[#171614] hover:text-[#171614]"
+                >
+                  <span>kinetix.online</span>
+                  <span>↗</span>
+                </a>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={`mailto:${email}?subject=Role%20%2F%20Automation%20Inquiry%20—%20Allion%20Velarde`}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#171614] px-4 py-2.5 text-[13px] font-medium text-[#FAF7F2] transition hover:bg-[#2E2C28]"
+                >
+                  <span>Hire / Contact Me</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  title="Copy email address"
+                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#DCD5C9] bg-[#FAF7F2] text-[#171614] transition hover:border-[#171614]"
+                >
+                  {copiedEmail ? (
+                    <svg className="h-4 w-4 text-[#2E5A44]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  ) : (
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+              {copiedEmail && (
+                <p className="mt-2 font-mono text-[11px] text-[#2E5A44]">
+                  Copied: {email}
+                </p>
+              )}
+            </div>
+          </aside>
+
+          {/* RIGHT MAIN EDITORIAL CONTENT */}
+          <main className="px-6 py-7 sm:px-12 sm:py-10">
+            {/* Top Navigation Bar */}
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAE4DA] pb-6">
+              <nav className="flex items-center gap-6 text-[13px] font-medium text-[#6B675E]">
+                <a href="#systems" className="transition hover:text-[#171614]">
+                  Systems
+                </a>
+                <a href="#experience" className="transition hover:text-[#171614]">
+                  Experience
+                </a>
+                <a href="#engagement" className="transition hover:text-[#171614]">
+                  Engagement
+                </a>
+                <a href="#stack" className="transition hover:text-[#171614]">
+                  Stack
+                </a>
+              </nav>
+
               <a
-                href="#projects-list"
-                onClick={() => playSound("click")}
-                onMouseEnter={() => playSound("hover")}
-                className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-5 py-2.5 rounded-lg transition-all flex items-center gap-2 shadow-[0_0_15px_rgba(6,182,212,0.3)] hover:scale-105 active:scale-95"
+                href={`mailto:${email}?subject=Interview%20%2F%20Project%20Discussion`}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#171614] px-3.5 py-2 text-[12.5px] font-medium text-[#FAF7F2] transition hover:bg-[#2E2C28]"
               >
-                Inspect Projects <ExternalLink size={14} />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C85A32]" />
+                <span>Book a Call</span>
               </a>
-              <button
-                onClick={copyEmailToClipboard}
-                onMouseEnter={() => playSound("hover")}
-                className="bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs px-5 py-2.5 rounded-lg transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95"
-              >
-                <Mail size={14} />
-                {copiedEmail ? "Email Copied!" : "Direct Contact"}
-              </button>
-            </div>
-          </div>
+            </header>
 
-          {/* 3D CANVAS VIEWPORT */}
-          <div className="md:col-span-5 bg-[#090d16]/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between relative min-h-[300px] shadow-2xl backdrop-blur-sm hover:border-cyan-500/30 transition-colors">
-            <div className="flex justify-between items-center text-xs font-mono text-slate-400 pb-2 border-b border-slate-800">
-              <span className="flex items-center gap-1.5 text-cyan-300">
-                <Layers size={13} className="text-cyan-400" />
-                WebGL Interactive Viewport
-              </span>
-              <button
-                onClick={() => {
-                  playSound("click");
-                  setWireframeMode(!wireframeMode);
-                }}
-                onMouseEnter={() => playSound("hover")}
-                className="text-[11px] bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded text-slate-300 border border-slate-700 transition-colors cursor-pointer"
-              >
-                Render: {wireframeMode ? "Wireframe" : "Glow Solid"}
-              </button>
-            </div>
-
-            {/* THREE.JS CANVAS */}
-            <div className="w-full h-[210px] relative my-auto cursor-grab active:cursor-grabbing">
-              <Canvas camera={{ position: [0, 0, 3.8], fov: 45 }}>
-                <ambientLight intensity={1.2} />
-                <pointLight position={[5, 5, 5]} intensity={1.5} color="#06b6d4" />
-                <pointLight position={[-5, -5, -5]} intensity={1} color="#a855f7" />
-                <GlowingCoreMesh wireframe={wireframeMode} />
-              </Canvas>
-            </div>
-
-            <div className="text-[11px] font-mono text-slate-500 text-center pt-2 border-t border-slate-800 flex justify-between px-1">
-              <span>R3F Interactive Model</span>
-              <span className="text-cyan-400">FPS: ~60</span>
-            </div>
-          </div>
-        </section>
-
-        {/* DYNAMIC TAB SECTIONS */}
-        <AnimatePresence mode="wait">
-          {activeTab === "overview" && (
-            <motion.section
-              key="overview"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-8"
-            >
-              {/* INFINITE SCROLLING TECH STACK */}
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-xs font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-                    <Code2 size={14} /> Core Technical Stack
-                  </h3>
-                  <span className="text-[10px] font-mono text-slate-500">Hover to pause</span>
-                </div>
-
-                {/* SCROLL CONTAINER WITH GRADIENT MASK */}
-                <div className="relative w-full overflow-hidden rounded-xl border border-slate-800 bg-[#090d16]/80 p-3 group">
-                  <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-[#090d16] to-transparent z-10 pointer-events-none" />
-                  <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-[#090d16] to-transparent z-10 pointer-events-none" />
-
-                  <motion.div
-                    className="flex items-center gap-4 w-max"
-                    animate={{ x: ["0%", "-50%"] }}
-                    transition={{
-                      x: {
-                        repeat: Infinity,
-                        repeatType: "loop",
-                        duration: 18,
-                        ease: "linear",
-                      },
-                    }}
-                    style={{ willChange: "transform" }}
-                  >
-                    {doubleStack.map((item, idx) => {
-                      const Icon = item.icon;
-                      return (
-                        <div
-                          key={idx}
-                          onMouseEnter={() => playSound("hover")}
-                          className="bg-[#05070c] border border-slate-800/80 hover:border-cyan-500/50 px-4 py-3 rounded-lg flex items-center gap-3 transition-all duration-200 hover:scale-105 hover:shadow-[0_0_15px_rgba(6,182,212,0.2)] shrink-0 cursor-pointer"
-                        >
-                          <div className="p-2 bg-slate-900 rounded text-cyan-400">
-                            <Icon size={20} />
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold text-slate-200 whitespace-nowrap">{item.name}</div>
-                            <div className="text-[10px] text-slate-500 font-mono whitespace-nowrap">{item.category}</div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </motion.div>
-                </div>
+            {/* Centered Editorial Hero */}
+            <section className="mx-auto max-w-[660px] py-14 text-center sm:py-16">
+              <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-[#E5DFD5] bg-[#F3EFE8] px-3.5 py-1 font-mono text-[11.5px] text-[#4A4740]">
+                <span className="text-[#C85A32]">●</span>
+                <span>AI Automation • Backend APIs • Full-Stack Engineering</span>
               </div>
 
-              {/* WORK EXPERIENCE SECTION */}
-              <div className="space-y-4">
-                <div className="flex justify-between items-end mb-2">
-                  <h3 className="text-xs font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-                    <Briefcase size={14} /> Work Experience & Roles
-                  </h3>
-                  <span className="text-xs font-mono text-slate-500">2 Verified Roles</span>
-                </div>
+              <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#171614] sm:text-[38px]">
+                I build AI systems &amp; full-stack apps that automate operations.
+              </h2>
+              <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-[1.65] text-[#57534A]">
+                Custom webhook pipelines, LLM-powered workflows, and clean Next.js/React applications designed for speed, reliability, and measurable operational savings.
+              </p>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  {experiences.map((exp, idx) => (
-                    <motion.div
-                      key={idx}
-                      whileHover={{ y: -3 }}
-                      transition={{ duration: 0.2 }}
-                      onMouseEnter={() => playSound("hover")}
-                      className="bg-[#090d16] border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-cyan-500/50 transition-all hover:shadow-[0_0_20px_rgba(6,182,212,0.15)] group"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-start flex-wrap gap-2">
-                          <div>
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 inline-block mb-1">
-                              {exp.type}
-                            </span>
-                            <h4 className="text-base font-bold text-slate-100 group-hover:text-cyan-300 transition-colors">
-                              {exp.role}
-                            </h4>
-                            <div className="text-xs text-cyan-400 font-semibold">{exp.company}</div>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-[10px] font-mono text-slate-400 bg-slate-800/50 px-2.5 py-1 rounded-full border border-slate-700/50 block">
-                              {exp.period}
-                            </span>
-                            <span className="text-[10px] font-mono text-slate-500 mt-1 block">
-                              {exp.location}
-                            </span>
-                          </div>
-                        </div>
-
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          {exp.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-slate-800/80 flex flex-wrap gap-1.5">
-                        {exp.skills.map((skill, i) => (
-                          <span key={i} className="text-[10px] font-mono px-2 py-0.5 bg-slate-800/60 rounded text-slate-300">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href="#systems"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#171614] px-5 py-2.5 text-[13px] font-medium text-[#FAF7F2] transition hover:bg-[#2E2C28]"
+                >
+                  <span>Explore Systems</span>
+                  <span>↓</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#DCD5C9] bg-[#F3EFE8] px-4 py-2.5 font-mono text-[12px] font-medium text-[#171614] transition hover:border-[#171614]"
+                >
+                  <span>{copiedEmail ? "Email Copied ✓" : email}</span>
+                </button>
               </div>
+            </section>
 
-              {/* PROJECTS */}
-              <div id="projects-list">
-                <div className="flex justify-between items-end mb-4">
-                  <h3 className="text-xs font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-                    <Cpu size={14} /> Featured Technical Projects
+            <div className="mx-auto max-w-[680px] space-y-14">
+              {/* SHIPPED SYSTEMS / CASE STUDIES */}
+              <section id="systems" className="border-t border-[#EAE4DA] pt-10">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#171614]">
+                    Systems &amp; Architecture Blueprints
                   </h3>
-                  <span className="text-xs font-mono text-slate-500">3 Repositories</span>
+                  <span className="font-mono text-[11.5px] text-[#7A756B]">
+                    Toggle &quot;Trace Flow&quot; to inspect execution
+                  </span>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-4">
-                  {projects.map((proj, idx) => (
-                    <motion.div
-                      key={idx}
-                      whileHover={{ y: -4 }}
-                      transition={{ duration: 0.2 }}
-                      onMouseEnter={() => playSound("hover")}
-                      className="bg-[#090d16] border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-cyan-500/50 transition-all hover:shadow-[0_0_20px_rgba(6,182,212,0.15)] group"
-                    >
-                      <div className="space-y-2">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 inline-block">
-                          {proj.badge}
-                        </span>
-                        <h4 className="text-base font-bold text-slate-100 group-hover:text-cyan-300 transition-colors">
-                          {proj.title}
-                        </h4>
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          {proj.description}
-                        </p>
-                      </div>
+                <div className="mt-6 space-y-5">
+                  {SHIPPED_SYSTEMS.map((system) => {
+                    const isOpen = activeTraceId === system.id;
+                    return (
+                      <article
+                        key={system.id}
+                        className="rounded-xl border border-[#E5DFD5] bg-[#F6F2EB]/70 p-5 transition hover:border-[#CFC7B9]"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h4 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#171614]">
+                                {system.title}
+                              </h4>
+                              <span className="rounded bg-[#EAE3D7] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#4A4740]">
+                                {system.domain}
+                              </span>
+                            </div>
+                            <p className="mt-1 font-mono text-[11.5px] font-medium text-[#2E5A44]">
+                              {system.impactMetric}
+                            </p>
+                          </div>
 
-                      <div className="space-y-3 pt-3 border-t border-slate-800/80">
-                        <div className="text-[10px] font-mono text-slate-400">
-                          <span className="text-slate-500">Benchmark: </span>{proj.metrics}
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            onClick={() =>
+                              setActiveTraceId((prev) => (prev === system.id ? null : system.id))
+                            }
+                            className="cursor-pointer rounded-lg border border-[#DCD5C9] bg-[#FAF7F2] px-3 py-1.5 font-mono text-[11.5px] font-medium text-[#171614] transition hover:border-[#171614]"
+                          >
+                            {isOpen ? "Hide Trace" : "Trace Flow"}
+                          </button>
                         </div>
-                        <div className="flex flex-wrap gap-1">
-                          {proj.tech.map((t, i) => (
-                            <span key={i} className="text-[10px] font-mono px-2 py-0.5 bg-slate-800/60 rounded text-slate-300">
-                              {t}
+
+                        <div className="mt-3.5 space-y-2 text-[13.5px] leading-[1.6] text-[#4A4740]">
+                          <p>
+                            <strong className="font-medium text-[#171614]">Bottleneck:</strong>{" "}
+                            {system.problem}
+                          </p>
+                          <p>
+                            <strong className="font-medium text-[#171614]">Implementation:</strong>{" "}
+                            {system.solution}
+                          </p>
+                        </div>
+
+                        {isOpen && (
+                          <div className="mt-4 rounded-lg border border-[#C85A32]/30 bg-[#FAF7F2] p-3.5 font-mono text-[12px] leading-[1.6] text-[#2C2A26]">
+                            <span className="mb-1 block text-[10px] uppercase tracking-wider text-[#C85A32]">
+                              Execution Flow
+                            </span>
+                            {system.pipelineTrace}
+                          </div>
+                        )}
+
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {system.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded border border-[#E5DFD5] bg-[#FAF7F2] px-2 py-0.5 font-mono text-[11px] text-[#57534A]"
+                            >
+                              {tech}
                             </span>
                           ))}
                         </div>
-                        <div className="flex items-center gap-3 pt-1 text-xs font-mono">
-                          <a 
-                            href={proj.github} 
-                            target="_blank" 
-                            rel="noreferrer" 
-                            onClick={() => playSound("click")}
-                            className="text-slate-400 hover:text-cyan-400 flex items-center gap-1 transition-colors"
-                          >
-                            <FaGithub size={12} /> Source
-                          </a>
-                          <a 
-                            href={proj.live} 
-                            target="_blank" 
-                            rel="noreferrer" 
-                            onClick={() => playSound("click")}
-                            className="text-slate-400 hover:text-cyan-400 flex items-center gap-1 transition-colors"
-                          >
-                            <ExternalLink size={12} /> Live Demo
-                          </a>
-                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* EXPERIENCE SECTION */}
+              <section id="experience" className="border-t border-[#EAE4DA] pt-10">
+                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#171614]">
+                  Experience
+                </h3>
+
+                <div className="mt-6 space-y-7">
+                  {EXPERIENCE.map((item) => (
+                    <div key={`${item.company}-${item.role}`} className="flex gap-4">
+                      <div
+                        className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-[12px] font-semibold text-[#FAF7F2]"
+                        style={{ backgroundColor: item.accent }}
+                      >
+                        {item.company.slice(0, 2).toUpperCase()}
                       </div>
-                    </motion.div>
+
+                      <div className="flex-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <div>
+                            <h4 className="text-[14.5px] font-semibold text-[#171614]">
+                              {item.role}
+                            </h4>
+                            <p className="text-[12.5px] text-[#6B675E]">
+                              {item.company} • {item.type}
+                            </p>
+                          </div>
+                          <span className="font-mono text-[11.5px] tabular-nums text-[#7A756B]">
+                            {item.period}
+                          </span>
+                        </div>
+
+                        <p className="mt-2.5 text-[13.5px] leading-[1.6] text-[#4A4740]">
+                          {item.summary}
+                        </p>
+
+                        {item.bullets.length > 0 && (
+                          <ul className="mt-2.5 space-y-1.5 text-[13px] leading-[1.55] text-[#57534A]">
+                            {item.bullets.map((bullet) => (
+                              <li key={bullet} className="flex items-start gap-2">
+                                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#8C867A]" />
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </div>
-            </motion.section>
-          )}
+              </section>
 
-          {activeTab === "architecture" && (
-            <motion.section
-              key="architecture"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="bg-[#090d16] border border-slate-800 rounded-xl p-6 space-y-6"
-            >
-              <h3 className="text-sm font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-                <Layers size={16} /> Systems Engineering Approach
-              </h3>
+              {/* ENGAGEMENT MODELS */}
+              <section id="engagement" className="border-t border-[#EAE4DA] pt-10">
+                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#171614]">
+                  Engagement Models
+                </h3>
 
-              <div className="grid md:grid-cols-2 gap-6 text-xs text-slate-300 leading-relaxed">
-                <div className="space-y-2 bg-slate-900/60 p-4 rounded-lg border border-slate-800 hover:border-cyan-500/30 transition-colors">
-                  <div className="font-bold text-slate-100 flex items-center gap-2 text-sm">
-                    <CheckCircle2 size={15} className="text-cyan-400" /> Decoupled Frontend & API Architecture
-                  </div>
-                  <p className="text-slate-400">
-                    Designing Next.js frontends with isolated UI components, clean state management, and async API integration endpoints to maintain performance and low latency.
-                  </p>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {ENGAGEMENT_MODELS.map((model) => (
+                    <div
+                      key={model.title}
+                      className="rounded-xl border border-[#E5DFD5] bg-[#F3EFE8]/70 p-5"
+                    >
+                      <span className="font-mono text-[11px] font-medium text-[#C85A32]">
+                        {model.tag}
+                      </span>
+                      <h4 className="mt-1 text-[15px] font-semibold text-[#171614]">
+                        {model.title}
+                      </h4>
+                      <p className="mt-2 text-[13px] leading-[1.6] text-[#4A4740]">
+                        {model.description}
+                      </p>
+                    </div>
+                  ))}
                 </div>
+              </section>
 
-                <div className="space-y-2 bg-slate-900/60 p-4 rounded-lg border border-slate-800 hover:border-cyan-500/30 transition-colors">
-                  <div className="font-bold text-slate-100 flex items-center gap-2 text-sm">
-                    <CheckCircle2 size={15} className="text-cyan-400" /> Python Automation & Async Workers
-                  </div>
-                  <p className="text-slate-400">
-                    Building backend scripts and server routines utilizing FastAPI and task queues. Focused on resilient, non-blocking asynchronous routines.
-                  </p>
+              {/* TECHNICAL STACK */}
+              <section id="stack" className="border-t border-[#EAE4DA] pt-10 pb-6">
+                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#171614]">
+                  Technical Stack
+                </h3>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                  {CAPABILITIES.map((group) => (
+                    <div
+                      key={group.category}
+                      className="rounded-xl border border-[#E5DFD5] bg-[#F3EFE8]/60 p-4"
+                    >
+                      <h4 className="font-mono text-[11.5px] font-semibold uppercase tracking-wider text-[#171614]">
+                        {group.category}
+                      </h4>
+                      <ul className="mt-3 space-y-1.5 text-[13px] text-[#4A4740]">
+                        {group.items.map((tech) => (
+                          <li key={tech}>{tech}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            </motion.section>
-          )}
-
-          {activeTab === "snippets" && (
-            <motion.section
-              key="snippets"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="bg-[#030509] border border-slate-800 rounded-xl p-5 font-mono text-xs overflow-x-auto shadow-2xl"
-            >
-              <div className="flex justify-between items-center pb-2 mb-3 border-b border-slate-800 text-slate-500">
-                <span>// backend_gateway.py</span>
-                <span>FastAPI / Python 3.11</span>
-              </div>
-              <pre className="text-cyan-300/90 leading-relaxed">
-                <code>{sampleSnippet}</code>
-              </pre>
-            </motion.section>
-          )}
-        </AnimatePresence>
-
-        {/* FOOTER */}
-        <footer className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-slate-500">
-          <p>© {new Date().getFullYear()} Allion Velarde. Built with Next.js, Tailwind, & R3F.</p>
-          <div className="flex items-center gap-4">
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-cyan-400 transition-colors">GitHub</a>
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-cyan-400 transition-colors">LinkedIn</a>
-            <button onClick={copyEmailToClipboard} className="hover:text-cyan-400 transition-colors cursor-pointer">Email</button>
-          </div>
-        </footer>
-
-      </main>
+              </section>
+            </div>
+          </main>
+        </div>
+      </div>
     </div>
   );
 }
