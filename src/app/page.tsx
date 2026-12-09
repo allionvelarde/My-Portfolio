@@ -28,73 +28,73 @@ interface SystemCaseStudy {
 
 const SHIPPED_SYSTEMS: SystemCaseStudy[] = [
   {
-    id: "ai-revenue-pipeline",
-    title: "Autonomous Lead Qualification & Calendar Booking Engine",
-    domain: "B2B Agencies & SaaS",
-    impactMetric: "< 3.5s response latency • 14+ manual triage hrs/wk saved",
+    id: "messenger-booking-assistant",
+    title: "Messenger AI Inquiry & Booking Assistant",
+    domain: "Healthcare & Local Clinics",
+    impactMetric: "24/7 automated intake • Instant Google Calendar booking + staff handoff",
     problem:
-      "Inbound leads from web forms and chat channels waited hours for qualification and manual calendar back-and-forth, causing high drop-off rates.",
+      "Clinics handling patient inquiries exclusively via Messenger lose high-intent bookings outside office hours and spend hours answering repetitive FAQs.",
     solution:
-      "Built a Next.js and TypeScript webhook backend using Zod schema validation and structured LLM outputs to score lead intent, query live Google Calendar slots, book confirmed meetings automatically, and push real-time CRM and alert dispatches with retry logic.",
-    stack: ["Next.js", "TypeScript", "OpenAI / Gemini API", "Google Calendar API", "Firestore", "Resend"],
+      "Built an end-to-end automated assistant using Make.com, Meta Messenger webhooks, and Gemini API that answers service FAQs, extracts structured patient details, books available Google Calendar slots, and triggers immediate email handoffs to clinic staff.",
+    stack: ["Make.com", "Meta Messenger API", "Gemini API", "Google Calendar API", "Webhooks", "Email Alerts"],
     pipelineTrace:
-      "Webhook Payload → Zod Schema Guard → LLM Intent & Fit Classifier → Live Calendar Slot Resolver → Automated Booking + CRM Sync + Instant Alert.",
+      "Messenger Webhook → Intent & FAQ Router → Structured Patient Data Extraction → Google Calendar Slot Booking → Staff Email Escalation.",
+  },
+  {
+    id: "ai-revenue-pipeline",
+    title: "Autonomous Lead Qualification & Calendar Routing Engine",
+    domain: "B2B Agencies & SaaS",
+    impactMetric: "< 3.5s webhook latency • Deterministic schema validation & retry protection",
+    problem:
+      "Inbound leads from web forms and chat channels waited hours for manual triage and calendar coordination, causing high drop-off rates.",
+    solution:
+      "Engineered a TypeScript and Python webhook backend using Zod/Pydantic schema validation and structured LLM outputs to score lead fit, resolve live Google Calendar availability, book confirmed calls, and sync CRM/notification channels with idempotent retries.",
+    stack: ["TypeScript", "Python", "OpenAI / Gemini API", "Google Calendar API", "Firestore", "Resend"],
+    pipelineTrace:
+      "Inbound Webhook → Idempotency & Schema Guard → LLM Fit Scoring → Live Calendar Slot Resolver → Auto-Booking + CRM Sync + Alert Dispatch.",
   },
   {
     id: "order-vendor-orchestrator",
     title: "Real-Time Order Sync & Vendor Dispatch Pipeline",
     domain: "Commerce & Supply Ops",
-    impactMetric: "45+ vendor accounts synced • Zero manual spreadsheet copy-paste",
+    impactMetric: "45+ vendor accounts synced • Automated transactional dispatch",
     problem:
-      "Order status updates, vendor notifications, and operational sheets were updated manually across disconnected tools, leading to delays and data drift.",
+      "Order status updates, vendor notifications, and operational sheets were maintained manually across disconnected tools, causing delays and data drift.",
     solution:
-      "Engineered event-driven webhook listeners and idempotent dispatch pipelines in Python and Node.js to synchronize order states, trigger transactional notifications, and maintain clean operational logs.",
-    stack: ["Python", "Node.js", "Webhooks", "Brevo / Email APIs", "Google Sheets API", "SQLite"],
+      "Built event-driven webhook listeners and automated dispatch pipelines in Python and Node.js integrated with Brevo and Google Sheets APIs to synchronize order states, automate vendor communications, and maintain clean audit logs.",
+    stack: ["Python", "Node.js", "REST APIs", "Webhooks", "Brevo API", "Google Sheets API", "SQLite"],
     pipelineTrace:
-      "Order Event Trigger → Payload Normalizer & Deduplicator → Automated Email/Webhook Dispatch → Operational Ledger & Status Sync.",
-  },
-  {
-    id: "ai-ops-workspace",
-    title: "Role-Based Client & Internal Operations Portal",
-    domain: "Lean Teams & Service Ops",
-    impactMetric: "RBAC permissions • Real-time state sync across active teams",
-    problem:
-      "Client deliverables, task handoffs, and internal workflows were scattered across chats with no structured permissions or live status tracking.",
-    solution:
-      "Developed a full-stack React and TypeScript workspace with role-based access control, real-time database listeners, and structured workflow states tailored for fast-moving teams.",
-    stack: ["React", "TypeScript", "Tailwind CSS", "Firebase Auth", "Cloud Firestore"],
-    pipelineTrace:
-      "Authenticated Session → Role-Based Policy Check → Real-Time State Mutation → Instant UI & Activity Log Sync.",
+      "Order Event Trigger → Payload Normalizer & Deduplicator → Brevo Transactional Dispatch → Google Sheets & Database Ledger Sync.",
   },
 ];
 
 const ENGAGEMENT_MODELS = [
   {
-    title: "Contract / Embedded AI & Full-Stack Engineer",
+    title: "AI Automation & Backend Engineer (Contract / Full-Time)",
     tag: "Async & Overlap Friendly",
     description:
-      "Plug straight into your team's workflow to ship production AI automations, API integrations, and Next.js/React features reliably.",
+      "Embed directly into your engineering or ops team to build reliable webhook pipelines, LLM workflows, and backend API integrations.",
   },
   {
-    title: "Rapid Sprint Build (1–2 Weeks)",
-    tag: "Fixed Scope • Fast Ship",
+    title: "Rapid Automation Sprint (1–2 Weeks)",
+    tag: "Fixed Scope • Production Ready",
     description:
-      "End-to-end build of a custom automation pipeline, internal ops tool, or high-converting web app from architecture to deployment.",
+      "End-to-end architecture, build, and deployment of custom AI inquiry assistants, CRM/calendar automations, or internal API pipelines.",
   },
 ];
 
 const EXPERIENCE = [
   {
-    role: "Founder & Principal AI Systems Engineer",
+    role: "Founder & AI Automation Developer",
     company: "Kinetix Automations",
-    type: "AI Workflows & Full-Stack Systems",
+    type: "AI Workflows & Backend Systems",
     period: "2026 — Present",
     accent: "#171614",
     summary:
-      "Architecting custom AI pipelines, webhook automations, and full-stack web applications that replace repetitive manual operations for businesses.",
+      "Build code-first automation backends, webhook orchestration, and API integrations using TypeScript, Python, and LLM APIs (OpenAI, Gemini) alongside Make.com and n8n.",
     bullets: [
-      "Built code-first automation backends and custom API integrations using TypeScript, Python, and LLM APIs for higher reliability and custom logic control.",
-      "Delivered automated lead intake, scheduling, and notification workflows connected to calendar, email, and database services.",
+      "Built an end-to-end Messenger AI assistant for dental clinics that answers FAQs, collects patient details, books appointments on Google Calendar, and hands off to staff by email using Make.com and Gemini.",
+      "Architect custom webhook pipelines with structured outputs, schema validation, and automated error handling for business operations.",
     ],
   },
   {
@@ -104,9 +104,9 @@ const EXPERIENCE = [
     period: "Nov 2025 — Feb 2026",
     accent: "#C85A32",
     summary:
-      "Maintained backend API integrations and automated email dispatch systems (Brevo) to manage vendor communication across 45+ vendor accounts. Built scalable data pipelines to track lead status and sync vendor data.",
+      "Maintained backend API integrations and automated email dispatch systems (Brevo) to manage vendor communication across 45+ vendor accounts.",
     bullets: [
-      "Tags: Artificial Intelligence (AI) • Software Development • API Integration • Brevo",
+      "Built scalable data pipelines to track lead status, synchronize vendor records, and automate multi-step operational notifications.",
     ],
   },
   {
@@ -116,54 +116,40 @@ const EXPERIENCE = [
     period: "Nov 2025 — Jan 2026",
     accent: "#2E5A44",
     summary:
-      "Designed and tested automated order-processing workflows using custom Webhooks and Google Sheets integrations to streamline operational efficiency and data synchronization.",
-    bullets: [
-      "Tags: Autotask • Workflow Automation • Webhooks • Google Sheets Integration",
-    ],
-  },
-  {
-    role: "Creative Lead & Full-Stack Builder",
-    company: "Digilux Studio",
-    type: "Web Platforms & Brand Systems",
-    period: "2026 — Present",
-    accent: "#4A4740",
-    summary:
-      "Built clean, fast-loading web applications and cohesive digital brand assets for startups and small businesses.",
-    bullets: [
-      "Shipped responsive Next.js and React web properties focused on performance, clarity, and direct conversion.",
-    ],
+      "Designed and tested automated order-processing workflows using custom Webhooks and Google Sheets integrations to streamline operational efficiency and real-time data synchronization.",
+    bullets: [],
   },
 ];
 
 const CAPABILITIES = [
   {
-    category: "AI & Workflow Systems",
+    category: "AI & Workflow Orchestration",
     items: [
       "LLM APIs (OpenAI, Gemini, Anthropic)",
       "Structured Outputs & Tool Calling",
-      "Custom Webhook Orchestration",
-      "Automated Email & CRM Pipelines",
+      "Make.com, n8n & Custom Webhooks",
+      "Prompt Evaluation & Schema Validation",
       "Local Inference (Ollama)",
     ],
   },
   {
-    category: "Backend & Data",
+    category: "Backend, APIs & Reliability",
     items: [
-      "Python & Node.js / TypeScript",
-      "REST APIs & Data Pipelines",
-      "Firebase Auth & Firestore",
-      "Google Sheets & Calendar APIs",
-      "SQLite & Relational Data",
+      "Python (FastAPI) & Node.js / TypeScript",
+      "REST APIs, OAuth 2.0 & Webhook Auth",
+      "Idempotency, Retries & Queue Systems",
+      "Redis, Celery & Background Workers",
+      "Brevo, Resend, Sheets & Calendar APIs",
     ],
   },
   {
-    category: "Frontend & Deployment",
+    category: "Databases, Web & Infrastructure",
     items: [
+      "PostgreSQL (pgvector), SQLite & Firestore",
       "Next.js (App Router) & React",
-      "TypeScript & Tailwind CSS",
-      "Role-Based Access Control",
-      "Clean Editorial UI Systems",
-      "Vercel & Git Workflows",
+      "Firebase Auth & RBAC Permissions",
+      "Docker & Linux CLI Workflows",
+      "Git & Vercel Deployment",
     ],
   },
 ];
@@ -213,10 +199,10 @@ export default function PortfolioPage() {
                   Allion Velarde
                 </h1>
                 <p className="mt-0.5 text-[13px] font-medium text-[#6B675E]">
-                  AI Automation &amp; Full-Stack Engineer
+                  AI Automation &amp; Backend Systems Developer
                 </p>
                 <p className="mt-4 text-[13.5px] leading-[1.6] text-[#4A4740]">
-                  Building production AI workflows, backend API integrations, and full-stack web apps that save hours of manual work.
+                  Building webhook pipelines, LLM-powered workflows, Make.com/n8n automations, and backend API integrations that eliminate manual operations.
                 </p>
               </div>
 
@@ -295,20 +281,20 @@ export default function PortfolioPage() {
                     <circle cx="12" cy="12" r="10" />
                     <polyline points="12 6 12 12 16 14" />
                   </svg>
-                  <span>Remote (UTC+8) • Flexible Overlap</span>
+                  <span>Philippines (UTC+8) • Remote Overlap</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <svg className="h-3.5 w-3.5 shrink-0 text-[#7A756B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <rect width="20" height="14" x="2" y="7" rx="2" />
                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                   </svg>
-                  <span>Contract, Sprint, or Full-Time</span>
+                  <span>AI Automation &amp; Backend Roles</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <svg className="h-3.5 w-3.5 shrink-0 text-[#7A756B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
                   </svg>
-                  <span>Ready to start immediately</span>
+                  <span>Available immediately</span>
                 </li>
               </ul>
             </div>
@@ -397,7 +383,7 @@ export default function PortfolioPage() {
                   Engagement
                 </a>
                 <a href="#stack" className="transition hover:text-[#171614]">
-                  Stack
+                  Technical Stack
                 </a>
               </nav>
 
@@ -414,14 +400,14 @@ export default function PortfolioPage() {
             <section className="mx-auto max-w-[660px] py-14 text-center sm:py-16">
               <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-[#E5DFD5] bg-[#F3EFE8] px-3.5 py-1 font-mono text-[11.5px] text-[#4A4740]">
                 <span className="text-[#C85A32]">●</span>
-                <span>AI Automation • Backend APIs • Full-Stack Engineering</span>
+                <span>AI Automation • Webhook Pipelines • Backend APIs</span>
               </div>
 
               <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#171614] sm:text-[38px]">
-                I build AI systems &amp; full-stack apps that automate operations.
+                I build AI automation pipelines &amp; backend systems that run operations.
               </h2>
               <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-[1.65] text-[#57534A]">
-                Custom webhook pipelines, LLM-powered workflows, and clean Next.js/React applications designed for speed, reliability, and measurable operational savings.
+                Event-driven webhooks, structured LLM workflows, Make.com/n8n orchestration, and custom Python &amp; TypeScript APIs built for deterministic execution and reliability.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -447,7 +433,7 @@ export default function PortfolioPage() {
               <section id="systems" className="border-t border-[#EAE4DA] pt-10">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#171614]">
-                    Systems &amp; Architecture Blueprints
+                    Automation Systems &amp; Architecture
                   </h3>
                   <span className="font-mono text-[11.5px] text-[#7A756B]">
                     Toggle &quot;Trace Flow&quot; to inspect execution
